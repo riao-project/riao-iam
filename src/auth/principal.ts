@@ -3,6 +3,6 @@ export interface Principal {
 	type: 'user' | 'service' | 'system' | 'bot';
 	login: string;
 	name: string;
-	create_timestamp: Date;
-	deactivate_timestamp?: Date;
+	created_at: Date;
+	deactivated_at?: Date;
 }

@@ -71,7 +71,7 @@ class PasswordAuthentication extends Authentication<Principal> {
 
   // Implement the isActiveQuery if needed for custom active status logic
   protected isActiveQuery() {
-    return { deactivate_timestamp: null };
+    return { deactivated_at: null };
   }
 }
 
@@ -122,7 +122,7 @@ const principalId = await auth.createPrincipal({
   login: 'jane.doe',
   name: 'Jane Doe',
   type: 'user',
-  deactivate_timestamp: null
+  deactivated_at: null
 });
 
 console.log(`Created principal with ID: ${principalId}`);

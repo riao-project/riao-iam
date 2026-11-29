@@ -57,7 +57,7 @@ describe('IAM service contracts', () => {
 		})({ db });
 		const principal: AttributePrincipal = {
 			id: 'user', login: 'user', name: 'User', type: 'user',
-			create_timestamp: new Date(), department: 'finance',
+			created_at: new Date(), department: 'finance',
 		};
 		expect(await auth.isAuthorized({ principal, action: 'read' }))
 			.toBe(true);

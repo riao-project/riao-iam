@@ -26,7 +26,7 @@ export class CreatePrincipalsTableMigration extends Migration {
 				{ ...NameColumn, required: true },
 				CreateTimestampColumn,
 				{
-					name: 'deactivate_timestamp',
+					name: 'deactivated_at',
 					type: ColumnType.TIMESTAMP,
 				},
 			],
