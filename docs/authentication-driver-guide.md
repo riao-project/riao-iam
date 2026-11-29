@@ -28,8 +28,8 @@ interface Principal {
 	type: 'user' | 'service' | 'system' | 'bot';
 	login: string;
 	name: string;
-	create_timestamp: Date;
-	deactivate_timestamp: Date | null;  // null when active
+	created_at: Date;
+	deactivated_at: Date | null;  // null when active
 }
 ```
 
@@ -37,12 +37,12 @@ interface Principal {
 
 ### Public Methods
 
-#### 1. `createPrincipal(principal: Omit<TPrincipal, 'id' | 'create_timestamp'>): Promise<DatabaseRecordId>`
+#### 1. `createPrincipal(principal: Omit<TPrincipal, 'id' | 'created_at'>): Promise<DatabaseRecordId>`
 
 Creates a new principal in the database.
 
 **Parameters:**
-- `principal` - Principal data without `id` and `create_timestamp` (automatically generated)
+- `principal` - Principal data without `id` and `created_at` (automatically generated)
 
 **Returns:** The ID of the created principal
 
@@ -52,7 +52,7 @@ const id = await auth.createPrincipal({
 	login: 'john.doe',
 	name: 'John Doe',
 	type: 'user',
-	deactivate_timestamp: undefined
+	deactivated_at: undefined
 });
 ```
 
@@ -94,7 +94,7 @@ const user = await auth.findActivePrincipal({
 
 #### 4. `deactivatePrincipal(principalId: DatabaseRecordId): Promise<void>`
 
-Deactivates a principal by setting its `deactivate_timestamp` to the current date/time. This implements soft-delete semantics without removing data.
+Deactivates a principal by setting its `deactivated_at` to the current date/time. This implements soft-delete semantics without removing data.
 
 **Parameters:**
 - `principalId` - The ID of the principal to deactivate
@@ -162,11 +162,11 @@ For an HTTP API, temporary blocking can map to `429 Too Many Requests` and `Retr
 
 Defines what makes a principal "active". Called by `findActivePrincipal()` to automatically filter results.
 
-**Default Implementation:** Filters for principals where `deactivate_timestamp` is `null` (not deactivated)
+**Default Implementation:** Filters for principals where `deactivated_at` is `null` (not deactivated)
 
 ```typescript
 protected isActiveQuery(): Expression<TPrincipal> {
-	return { deactivate_timestamp: null };
+	return { deactivated_at: null };
 }
 ```
 
@@ -176,7 +176,7 @@ protected isActiveQuery(): Expression<TPrincipal> {
 ```typescript
 protected isActiveQuery(): Expression<Principal> {
 	return {
-		deactivate_timestamp: null,
+		deactivated_at: null,
 		type: { $in: ['user', 'admin'] }
 	};
 }
@@ -204,7 +204,7 @@ interface CustomPrincipal extends DatabaseRecord {
 	email: string;
 	password_hash: string;
 	type: 'user' | 'admin';
-	create_timestamp: Date;
+	created_at: Date;
 	is_active: boolean;
 }
 ```
@@ -317,7 +317,7 @@ export class CreateCustomPrincipalsTableMigration extends Migration {
 				},
 				CreateTimestampColumn,
 				{
-					name: 'deactivate_timestamp',
+					name: 'deactivated_at',
 					type: ColumnType.TIMESTAMP,
 				},
 			],
@@ -415,7 +415,7 @@ const deactivatedUser = await auth.findActivePrincipal({
 
 ### Pattern 1: Deactivation Management
 
-The framework uses soft-delete semantics - deactivated principals are marked with a `deactivate_timestamp` rather than deleted. This preserves audit trails and historical data.
+The framework uses soft-delete semantics - deactivated principals are marked with a `deactivated_at` rather than deleted. This preserves audit trails and historical data.
 
 ```typescript
 // Deactivate a principal (soft delete)
@@ -431,7 +431,7 @@ const principal = await auth.findActivePrincipal({
 const directQuery = await auth.principalRepo.findOne({
 	where: { id: principalId }
 });
-// Returns the deactivated principal with deactivate_timestamp set
+// Returns the deactivated principal with deactivated_at set
 ```
 
 ### Pattern 2: Role-Based Active Query
@@ -439,7 +439,7 @@ const directQuery = await auth.principalRepo.findOne({
 ```typescript
 protected isActiveQuery(): Expression<Principal> {
 	return {
-		deactivate_timestamp: null,
+		deactivated_at: null,
 		type: { $in: ['user', 'admin'] }
 	};
 }
@@ -593,8 +593,8 @@ When creating custom migrations:
 
 1. **Extend Migration class** - Implement `up()` and `down()` methods
 2. **Use standard columns** - Leverage DBAL's column-pack for consistency
-3. **Include timestamps** - Always include `create_timestamp` for audit trail
-4. **Deactivation not deletion** - Use `deactivate_timestamp` instead of hard deletes
+3. **Include timestamps** - Always include `created_at` for audit trail
+4. **Deactivation not deletion** - Use `deactivated_at` instead of hard deletes
 5. **Register in migrations class** - Add to `getMigrations()` return object
 
 ## Common Implementation Checklist
@@ -664,5 +664,5 @@ describe('Custom Auth Driver', () => {
 3. **Use isActiveQuery()** - Define your principal status logic here
 4. **Type safety** - Leverage TypeScript generics for compile-time safety
 5. **Database flexibility** - Override table/column names to fit your schema
-6. **Soft deletes** - Use `deactivate_timestamp` instead of deleting principals
+6. **Soft deletes** - Use `deactivated_at` instead of deleting principals
 7. **Migrations matter** - Properly structure your schema from the start

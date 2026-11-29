@@ -210,7 +210,7 @@ describe('Authentication - Base', () => {
 		const authWithActiveQuery =
 			new (class extends Authentication<Principal> {
 				protected override isActiveQuery(): Expression<Principal> {
-					return { deactivate_timestamp: null };
+					return { deactivated_at: null };
 				}
 
 				public async authenticate(): Promise<Principal | null> {
@@ -291,7 +291,7 @@ describe('Authentication - Base', () => {
 			where: { id: id as string },
 		});
 		expect(principal).not.toBeNull();
-		expect(principal?.deactivate_timestamp).toBeNull();
+		expect(principal?.deactivated_at).toBeNull();
 
 		// Deactivate the principal
 		await auth.deactivatePrincipal(id as string);
@@ -305,6 +305,6 @@ describe('Authentication - Base', () => {
 		// But it should still exist in the database
 		const directQuery = await repo.findOne({ where: { id: id as string } });
 		expect(directQuery).not.toBeNull();
-		expect(directQuery?.deactivate_timestamp).not.toBeNull();
+		expect(directQuery?.deactivated_at).not.toBeNull();
 	});
 });

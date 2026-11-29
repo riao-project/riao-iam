@@ -44,7 +44,7 @@ export abstract class Authentication<
 	}
 
 	public async createPrincipal(
-		principal: Omit<TPrincipal, 'id' | 'create_timestamp'>
+		principal: Omit<TPrincipal, 'id' | 'created_at'>
 	): Promise<DatabaseRecordId> {
 		const inserted = await this.principalRepo.insertOne({
 			record: principal as TPrincipal,
@@ -83,7 +83,7 @@ export abstract class Authentication<
 	): Promise<void> {
 		return this.principalRepo.update({
 			set: {
-				deactivate_timestamp: new Date(),
+				deactivated_at: new Date(),
 			} as Partial<TPrincipal>,
 			where: { id: principalId } as KeyValExpression<TPrincipal>,
 		});
@@ -91,7 +91,7 @@ export abstract class Authentication<
 
 	protected isActiveQuery(): undefined | Expression<TPrincipal> {
 		return {
-			deactivate_timestamp: null,
+			deactivated_at: null,
 		} as KeyValExpression<TPrincipal>;
 	}
 }

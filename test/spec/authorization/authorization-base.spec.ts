@@ -27,7 +27,7 @@ describe('Authorization - Base', () => {
 				login: 'auth_test_principal_' + Date.now(),
 				name: 'Authorization Test Principal',
 				type: 'user',
-				create_timestamp: new Date(),
+				created_at: new Date(),
 			} as Principal,
 		});
 
